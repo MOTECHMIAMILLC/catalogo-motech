@@ -3,7 +3,7 @@ import pandas as pd
 import re
 
 # Page configuration
-st.set_page_config(page_title="Motech Miami Catalog", layout="wide", page_icon="💻")
+st.set_page_config(page_title="Motech Miami Catalog", layout="wide", page_icon="💻", initial_sidebar_state="expanded")
 
 # Hide Streamlit watermark and padding for better iframe integration
 st.markdown("""
@@ -12,6 +12,10 @@ st.markdown("""
         footer {visibility: hidden;}
         header {visibility: hidden;}
         .block-container {padding-top: 1rem; padding-bottom: 0rem;}
+        [data-testid="stSidebar"] {background: #f6f3f8; border-right: 1px solid #e5dce9;}
+        [data-testid="stSidebar"] [role="radiogroup"] {gap: 0.45rem;}
+        [data-testid="stSidebar"] label {color: #40134e;}
+        h1 {font-size: 1.65rem !important; color: #40134e !important;}
     </style>
 """, unsafe_allow_html=True)
 
@@ -137,17 +141,17 @@ with col_auth:
     st.markdown("""
         <style>
             div[data-testid="stVerticalBlockBorderWrapper"] {
-                border: 1px solid rgba(168, 85, 247, 0.7) !important;
-                background: linear-gradient(135deg, rgba(168, 85, 247, 0.15) 0%, rgba(13, 12, 19, 0.85) 100%) !important;
+                border: 1px solid #e3d7eb !important;
+                background: #f8f5fa !important;
                 border-radius: 14px !important;
                 padding: 12px 18px !important;
-                box-shadow: 0 0 18px rgba(168, 85, 247, 0.3) !important;
+                box-shadow: none !important;
             }
         </style>
     """, unsafe_allow_html=True)
     
     with st.container(border=True):
-        st.markdown("<div style='color: #c084fc; font-weight: 800; font-size: 13px; letter-spacing: 1px; margin-bottom: 4px;'>🔑 B2B WHOLESALE ACCESS</div>", unsafe_allow_html=True)
+        st.markdown("<div style='color: #40134e; font-weight: 800; font-size: 13px; letter-spacing: 1px; margin-bottom: 4px;'>🔑 B2B WHOLESALE ACCESS</div>", unsafe_allow_html=True)
         user_password = st.text_input(
             "Enter Wholesale Code to view pricing:", 
             type="password",
@@ -160,74 +164,74 @@ search_text = st.text_input("🔍 Search by Item/SKU, model, brand, or specifica
 
 # Crear pestañas visibles para cada categoría
 category_list = ["View All"] + list(df['Main Category'].unique())
-tabs = st.tabs([f"📁 {cat}" if cat != "View All" else "🌐 View All" for cat in category_list])
+with st.sidebar:
+    st.markdown("### Categories")
+    selected_category = st.radio("Categories", category_list, format_func=lambda cat: cat.strip(), label_visibility="collapsed")
+i = category_list.index(selected_category)
 
-for i, tab in enumerate(tabs):
-    selected_category = category_list[i]
+# Filtrar por categoría
+if selected_category != "View All":
+    filtered_df = df[df['Main Category'] == selected_category]
+else:
+    filtered_df = df.copy()
     
-    with tab:
-        # Filtrar por categoría
-        if selected_category != "View All":
-            filtered_df = df[df['Main Category'] == selected_category]
-        else:
-            filtered_df = df.copy()
-            
-        # Aplicar búsqueda global por texto
-        if search_text:
-            item_mask = filtered_df['ITEM'].astype(str).str.contains(search_text, case=False, na=False) if 'ITEM' in filtered_df.columns else False
-            model_mask = filtered_df['MODEL AND DESCRIPTION'].astype(str).str.contains(search_text, case=False, na=False) if 'MODEL AND DESCRIPTION' in filtered_df.columns else False
-            brand_mask = filtered_df['BRAND'].astype(str).str.contains(search_text, case=False, na=False) if 'BRAND' in filtered_df.columns else False
-            filtered_df = filtered_df[item_mask | model_mask | brand_mask]
+# Aplicar búsqueda global por texto
+if search_text:
+    item_mask = filtered_df['ITEM'].astype(str).str.contains(search_text, case=False, na=False) if 'ITEM' in filtered_df.columns else False
+    model_mask = filtered_df['MODEL AND DESCRIPTION'].astype(str).str.contains(search_text, case=False, na=False) if 'MODEL AND DESCRIPTION' in filtered_df.columns else False
+    brand_mask = filtered_df['BRAND'].astype(str).str.contains(search_text, case=False, na=False) if 'BRAND' in filtered_df.columns else False
+    filtered_df = filtered_df[item_mask | model_mask | brand_mask]
 
-        # Filtros avanzados de especificaciones
-        if selected_category in ["LAPTOPS ", "GAMING", "DESKTOP", "View All"]:
-            with st.expander("🛠️ Advanced Specifications Filters", expanded=False):
-                col_a, col_b, col_c, col_d, col_e = st.columns(5)
-                with col_a:
-                    brands = st.multiselect(f"Brand ({selected_category})", filtered_df['BRAND'].dropna().unique(), key=f"brand_{i}") if 'BRAND' in filtered_df.columns else []
-                    if brands: filtered_df = filtered_df[filtered_df['BRAND'].isin(brands)]
-                with col_b:
-                    cpus = st.multiselect(f"Processor ({selected_category})", filtered_df['Processor'].unique(), key=f"cpu_{i}")
-                    if cpus: filtered_df = filtered_df[filtered_df['Processor'].isin(cpus)]
-                with col_c:
-                    rams = st.multiselect(f"RAM ({selected_category})", filtered_df['RAM'].unique(), key=f"ram_{i}")
-                    if rams: filtered_df = filtered_df[filtered_df['RAM'].isin(rams)]
-                with col_d:
-                    storages = st.multiselect(f"Storage ({selected_category})", filtered_df['Storage'].unique(), key=f"storage_{i}")
-                    if storages: filtered_df = filtered_df[filtered_df['Storage'].isin(storages)]
-                with col_e:
-                    screens = st.multiselect(f"Screen Size ({selected_category})", filtered_df['Screen Size'].unique(), key=f"screen_{i}")
-                    if screens: filtered_df = filtered_df[filtered_df['Screen Size'].isin(screens)]
+# Filtros avanzados de especificaciones
+if selected_category in ["LAPTOPS ", "GAMING", "DESKTOP", "View All"]:
+    with st.expander("🛠️ Advanced Specifications Filters", expanded=False):
+        col_a, col_b, col_c, col_d, col_e = st.columns(5)
+        with col_a:
+            brands = st.multiselect(f"Brand ({selected_category})", filtered_df['BRAND'].dropna().unique(), key=f"brand_{i}") if 'BRAND' in filtered_df.columns else []
+            if brands: filtered_df = filtered_df[filtered_df['BRAND'].isin(brands)]
+        with col_b:
+            cpus = st.multiselect(f"Processor ({selected_category})", filtered_df['Processor'].unique(), key=f"cpu_{i}")
+            if cpus: filtered_df = filtered_df[filtered_df['Processor'].isin(cpus)]
+        with col_c:
+            rams = st.multiselect(f"RAM ({selected_category})", filtered_df['RAM'].unique(), key=f"ram_{i}")
+            if rams: filtered_df = filtered_df[filtered_df['RAM'].isin(rams)]
+        with col_d:
+            storages = st.multiselect(f"Storage ({selected_category})", filtered_df['Storage'].unique(), key=f"storage_{i}")
+            if storages: filtered_df = filtered_df[filtered_df['Storage'].isin(storages)]
+        with col_e:
+            screens = st.multiselect(f"Screen Size ({selected_category})", filtered_df['Screen Size'].unique(), key=f"screen_{i}")
+            if screens: filtered_df = filtered_df[filtered_df['Screen Size'].isin(screens)]
 
-        # PREPARAR Y MOSTRAR TABLA
-        st.markdown(f"**Showing {len(filtered_df)} available products in `{selected_category}`.** 👆 *Click on any row to view full details.*")
+# PREPARAR Y MOSTRAR TABLA
+st.markdown(f"**Showing {len(filtered_df)} available products in `{selected_category}`.** 👆 *Click on any row to view full details.*")
 
-        visible_columns = ['BRAND', 'ITEM', 'MODEL AND DESCRIPTION', 'QTY', 'MOQ', 'ETA', 'PRICE', 'CONDITION']
-        available_visible_cols = [col for col in visible_columns if col in filtered_df.columns]
-        display_df = filtered_df[available_visible_cols].copy()
+visible_columns = ['BRAND', 'ITEM', 'MODEL AND DESCRIPTION', 'QTY', 'MOQ', 'ETA', 'PRICE', 'CONDITION']
+available_visible_cols = [col for col in visible_columns if col in filtered_df.columns]
+display_df = filtered_df[available_visible_cols].copy()
 
-        if 'QTY' in display_df.columns:
-            display_df['QTY'] = display_df['QTY'].apply(get_stock_indicator)
+if 'QTY' in display_df.columns:
+    display_df['QTY'] = display_df['QTY'].apply(get_stock_indicator)
 
-        if user_password == WHOLESALE_PASSWORD:
-            if 'PRICE' in display_df.columns:
-                display_df['PRICE'] = display_df['PRICE'].apply(lambda x: f"${x:,.2f}" if pd.notnull(x) and isinstance(x, (int, float)) else x)
-        else:
-            if 'PRICE' in display_df.columns:
-                display_df['PRICE'] = "🔒 Hidden"
+if user_password == WHOLESALE_PASSWORD:
+    if 'PRICE' in display_df.columns:
+        display_df['PRICE'] = display_df['PRICE'].apply(lambda x: f"${x:,.2f}" if pd.notnull(x) and isinstance(x, (int, float)) else x)
+else:
+    if 'PRICE' in display_df.columns:
+        display_df['PRICE'] = "🔒 Hidden"
 
-        event = st.dataframe(
-            display_df, 
-            use_container_width=True, 
-            hide_index=True,
-            on_select="rerun",
-            selection_mode="single-row",
-            height=700,
-            key=f"df_table_{i}"
-        )
+event = st.dataframe(
+    display_df, 
+    use_container_width=True, 
+    hide_index=True,
+    on_select="rerun",
+    selection_mode="single-row",
+    height=700,
+    column_config={"MODEL AND DESCRIPTION": st.column_config.TextColumn("MODEL AND DESCRIPTION", width="large")},
+    key=f"df_table_{i}"
+)
 
-        if len(event.selection.rows) > 0:
-            selected_index = event.selection.rows[0]
-            selected_row = filtered_df.iloc[selected_index]
-            price_val = display_df.iloc[selected_index]['PRICE'] if 'PRICE' in display_df.columns else "🔒 Hidden"
-            show_product_details(selected_row, price_val)
+if len(event.selection.rows) > 0:
+    selected_index = event.selection.rows[0]
+    selected_row = filtered_df.iloc[selected_index]
+    price_val = display_df.iloc[selected_index]['PRICE'] if 'PRICE' in display_df.columns else "🔒 Hidden"
+    show_product_details(selected_row, price_val)
