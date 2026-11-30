@@ -21,7 +21,6 @@ st.markdown("""
         [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background: #40134e; color: white !important;}
         [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {color: white !important;}
         [data-testid="stSidebar"] [role="radiogroup"] label:focus-within {outline: 2px solid #9866ac;}
-        [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden;}
         [data-testid="stSidebar"] h3 {font-size: 0.9rem; letter-spacing: 0.06em; color: #40134e;}
         [data-testid="stTextInput"] input {font-size: 0.85rem;}
         [data-testid="stExpander"] summary {padding-top: 0.35rem; padding-bottom: 0.35rem;}
@@ -29,6 +28,18 @@ st.markdown("""
         [data-testid="stSidebar"] [role="radiogroup"] {gap: 0.15rem;}
         [data-testid="stSidebar"] label {color: #40134e;}
         h1 {font-size: 1.65rem !important; color: #40134e !important;}
+        /* Visual refinements: keep native radio controls and keyboard navigation. */
+        [data-testid="stSidebar"] [data-testid="stSidebarHeader"] {padding-bottom: 0; min-height: 2rem;}
+        [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding: 0.25rem 0.5rem !important;}
+        [data-testid="stSidebar"] [role="radiogroup"] {width: 100%; gap: 3px;}
+        [data-testid="stSidebar"] [role="radiogroup"] label {box-sizing: border-box; display: flex; align-items: center; width: 100% !important; min-height: 34px; padding: 5px 8px !important; margin: 0;}
+        [data-testid="stSidebar"] [role="radiogroup"] label > div:has(input[type="radio"]) {position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; overflow: hidden;}
+        [data-testid="stSidebar"] [role="radiogroup"] label p {font-size: 0.78rem; white-space: nowrap; margin: 0;}
+        [data-testid="stSidebar"] [role="radiogroup"] label > div:last-child {flex: 1; min-width: 0;}
+        [data-testid="stMainBlockContainer"] {padding-top: 0.4rem !important;}
+        [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] {gap: 0.4rem;}
+        [data-testid="stTextInput"] [data-baseweb="input"] {min-height: 34px;}
+        h1 {padding: 0 !important; margin: 0 !important;}
     </style>
 """, unsafe_allow_html=True)
 
@@ -164,22 +175,22 @@ with col_auth:
     """, unsafe_allow_html=True)
     
     with st.container(border=True):
-        st.markdown("<div style='color: #40134e; font-weight: 800; font-size: 13px; letter-spacing: 1px; margin-bottom: 4px;'>🔑 B2B WHOLESALE ACCESS</div>", unsafe_allow_html=True)
+        st.markdown("<div style='color: #40134e; font-weight: 800; font-size: 13px; letter-spacing: 1px; margin-bottom: 4px;'>B2B WHOLESALE ACCESS</div>", unsafe_allow_html=True)
         user_password = st.text_input(
             "Enter Wholesale Code to view pricing:", 
             type="password",
             placeholder="Enter access code here...",
-            label_visibility="visible"
+            label_visibility="collapsed"
         )
 
 # --- BÚSQUEDA Y NAVEGACIÓN DE CATEGORÍAS EN PESTAÑAS (TABS) ---
-search_text = st.text_input("🔍 Search by Item/SKU, model, brand, or specification...", "")
+search_text = st.text_input("🔍 Search by Item/SKU, model, brand, or specification...", "", placeholder="Search by SKU, model, brand or specifications...", label_visibility="collapsed")
 
 # Crear pestañas visibles para cada categoría
 category_list = ["View All"] + list(df['Main Category'].unique())
 with st.sidebar:
     st.markdown("### CATEGORIES")
-    selected_category = st.radio("Categories", category_list, format_func=lambda cat: {"VIEW ALL": "▦", "HOT DEALS": "🔥", "LAPTOPS": "💻", "REFURBISHED": "↻", "ACCESORIES & OTHERS": "◈", "ACCESSORIES & OTHERS": "◈", "GAMING": "🎮", "DESKTOP": "▣"}.get(cat.strip().upper(), "▪") + "  " + cat.strip(), label_visibility="collapsed")
+    selected_category = st.radio("Categories", category_list, format_func=lambda cat: {"VIEW ALL": "▦", "HOT DEALS": "🔥", "LAPTOPS": "💻", "REFURBISHED": "↻", "ACCESORIES & OTHERS": "◈", "ACCESSORIES & OTHERS": "◈", "GAMING": "🎮", "DESKTOP": "▣"}.get(cat.strip().upper(), "▪") + "  " + ("Accessories & Others" if cat.strip().upper() in ("ACCESORIES & OTHERS", "ACCESSORIES & OTHERS") else cat.strip().title()), label_visibility="collapsed")
 i = category_list.index(selected_category)
 
 # Filtrar por categoría
@@ -216,7 +227,7 @@ if selected_category in ["LAPTOPS ", "GAMING", "DESKTOP", "View All"]:
             if screens: filtered_df = filtered_df[filtered_df['Screen Size'].isin(screens)]
 
 # PREPARAR Y MOSTRAR TABLA
-st.markdown(f"**Showing {len(filtered_df)} available products in `{selected_category}`.** 👆 *Click on any row to view full details.*")
+st.markdown(f"**Showing {len(filtered_df)} available products in `{selected_category}`.** · *Click on any row to view full details.*")
 
 visible_columns = ['BRAND', 'ITEM', 'MODEL AND DESCRIPTION', 'QTY', 'MOQ', 'ETA', 'PRICE', 'CONDITION']
 available_visible_cols = [col for col in visible_columns if col in filtered_df.columns]
@@ -241,14 +252,14 @@ event = st.dataframe(
     height=700,
     **({"row_height": 28} if "row_height" in __import__("inspect").signature(st.dataframe).parameters else {}),
     column_config={
-        "BRAND": st.column_config.Column(width=85),
+        "BRAND": st.column_config.Column(width=70),
         "ITEM": st.column_config.Column(width=165),
-        "MODEL AND DESCRIPTION": st.column_config.TextColumn("MODEL AND DESCRIPTION", width=650),
-        "QTY": st.column_config.Column(width=105),
-        "MOQ": st.column_config.Column(width=65),
-        "ETA": st.column_config.Column(width=65),
+        "MODEL AND DESCRIPTION": st.column_config.TextColumn("MODEL AND DESCRIPTION", width=780),
+        "QTY": st.column_config.Column(width=95),
+        "MOQ": st.column_config.Column(width=55),
+        "ETA": st.column_config.Column(width=55),
         "PRICE": st.column_config.Column(width=95),
-        "CONDITION": st.column_config.Column(width=95),
+        "CONDITION": st.column_config.Column(width=80),
     },
     key=f"df_table_{i}"
 )
