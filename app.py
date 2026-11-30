@@ -247,12 +247,14 @@ else:
 # Tabla de prueba: solo se reemplaza el componente visual.
 grid_df = display_df.reset_index(drop=True).copy()
 grid_df["_motech_row_id"] = range(len(grid_df))
-widths = {"BRAND": 70, "ITEM": 165, "MODEL AND DESCRIPTION": 780,
-          "QTY": 95, "MOQ": 55, "ETA": 55, "PRICE": 95, "CONDITION": 80}
+widths = {"BRAND": 85, "ITEM": 175, "MODEL AND DESCRIPTION": 780,
+          "QTY": 125, "MOQ": 65, "ETA": 60, "PRICE": 105, "CONDITION": 115}
 grid_options = {
     "columnDefs": [
         {"field": c, "headerName": c, "width": widths.get(c, 100),
-         "minWidth": 45} for c in available_visible_cols
+         "minWidth": 260 if c == "MODEL AND DESCRIPTION" else widths.get(c, 100),
+         **({"flex": 1} if c == "MODEL AND DESCRIPTION" else {})}
+        for c in available_visible_cols
     ] + [{"field": "_motech_row_id", "hide": True, "suppressColumnsToolPanel": True}],
     "defaultColDef": {"sortable": True, "resizable": True, "suppressMovable": True},
     "rowSelection": {"mode": "singleRow", "checkboxes": True,
