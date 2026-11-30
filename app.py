@@ -11,9 +11,22 @@ st.markdown("""
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
         header {visibility: hidden;}
-        .block-container {padding-top: 1rem; padding-bottom: 0rem;}
+        .block-container {padding: 0.65rem 1rem 0rem !important; max-width: 100%;}
+        [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] {gap: 0.55rem;}
+        [data-testid="stSidebar"] {width: 200px !important; min-width: 200px !important; max-width: 200px !important;}
+        [data-testid="stSidebarContent"] {padding-top: 0.5rem;}
+        [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding: 1rem 0.65rem;}
+        [data-testid="stSidebar"] [role="radiogroup"] label {padding: 0.55rem 0.65rem; border-radius: 6px; width: 100%; cursor: pointer;}
+        [data-testid="stSidebar"] [role="radiogroup"] label:hover {background: #eae0ef;}
+        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background: #40134e; color: white !important;}
+        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {color: white !important;}
+        [data-testid="stSidebar"] [role="radiogroup"] label:focus-within {outline: 2px solid #9866ac;}
+        [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden;}
+        [data-testid="stSidebar"] h3 {font-size: 0.9rem; letter-spacing: 0.06em; color: #40134e;}
+        [data-testid="stTextInput"] input {font-size: 0.85rem;}
+        [data-testid="stExpander"] summary {padding-top: 0.35rem; padding-bottom: 0.35rem;}
         [data-testid="stSidebar"] {background: #f6f3f8; border-right: 1px solid #e5dce9;}
-        [data-testid="stSidebar"] [role="radiogroup"] {gap: 0.45rem;}
+        [data-testid="stSidebar"] [role="radiogroup"] {gap: 0.15rem;}
         [data-testid="stSidebar"] label {color: #40134e;}
         h1 {font-size: 1.65rem !important; color: #40134e !important;}
     </style>
@@ -130,10 +143,10 @@ except FileNotFoundError:
     st.stop()
 
 # --- CABECERA Y CONTRASEÑA DESTACADA ---
-col_title, col_auth = st.columns([1.5, 1.5], vertical_alignment="center")
+col_title, col_auth = st.columns([2, 1], vertical_alignment="center")
 
 with col_title:
-    st.title("📦 Wholesale Catalog - Motech Miami")
+    st.title("Wholesale Catalog - Motech Miami")
 
 with col_auth:
     WHOLESALE_PASSWORD = "MOTECHB2B"
@@ -144,7 +157,7 @@ with col_auth:
                 border: 1px solid #e3d7eb !important;
                 background: #f8f5fa !important;
                 border-radius: 14px !important;
-                padding: 12px 18px !important;
+                padding: 5px 9px !important;
                 box-shadow: none !important;
             }
         </style>
@@ -165,8 +178,8 @@ search_text = st.text_input("🔍 Search by Item/SKU, model, brand, or specifica
 # Crear pestañas visibles para cada categoría
 category_list = ["View All"] + list(df['Main Category'].unique())
 with st.sidebar:
-    st.markdown("### Categories")
-    selected_category = st.radio("Categories", category_list, format_func=lambda cat: cat.strip(), label_visibility="collapsed")
+    st.markdown("### CATEGORIES")
+    selected_category = st.radio("Categories", category_list, format_func=lambda cat: {"VIEW ALL": "▦", "HOT DEALS": "🔥", "LAPTOPS": "💻", "REFURBISHED": "↻", "ACCESORIES & OTHERS": "◈", "ACCESSORIES & OTHERS": "◈", "GAMING": "🎮", "DESKTOP": "▣"}.get(cat.strip().upper(), "▪") + "  " + cat.strip(), label_visibility="collapsed")
 i = category_list.index(selected_category)
 
 # Filtrar por categoría
@@ -226,7 +239,17 @@ event = st.dataframe(
     on_select="rerun",
     selection_mode="single-row",
     height=700,
-    column_config={"MODEL AND DESCRIPTION": st.column_config.TextColumn("MODEL AND DESCRIPTION", width="large")},
+    **({"row_height": 28} if "row_height" in __import__("inspect").signature(st.dataframe).parameters else {}),
+    column_config={
+        "BRAND": st.column_config.Column(width=85),
+        "ITEM": st.column_config.Column(width=165),
+        "MODEL AND DESCRIPTION": st.column_config.TextColumn("MODEL AND DESCRIPTION", width=650),
+        "QTY": st.column_config.Column(width=105),
+        "MOQ": st.column_config.Column(width=65),
+        "ETA": st.column_config.Column(width=65),
+        "PRICE": st.column_config.Column(width=95),
+        "CONDITION": st.column_config.Column(width=95),
+    },
     key=f"df_table_{i}"
 )
 
