@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import re
+from st_aggrid import AgGrid
 
 # Page configuration
 st.set_page_config(page_title="Motech Miami Catalog", layout="wide", page_icon="💻", initial_sidebar_state="expanded")
@@ -243,29 +244,50 @@ else:
     if 'PRICE' in display_df.columns:
         display_df['PRICE'] = "🔒 Hidden"
 
-event = st.dataframe(
-    display_df, 
-    use_container_width=True, 
-    hide_index=True,
-    on_select="rerun",
-    selection_mode="single-row",
-    height=700,
-    **({"row_height": 28} if "row_height" in __import__("inspect").signature(st.dataframe).parameters else {}),
-    column_config={
-        "BRAND": st.column_config.Column(width=70),
-        "ITEM": st.column_config.Column(width=165),
-        "MODEL AND DESCRIPTION": st.column_config.TextColumn("MODEL AND DESCRIPTION", width=780),
-        "QTY": st.column_config.Column(width=95),
-        "MOQ": st.column_config.Column(width=55),
-        "ETA": st.column_config.Column(width=55),
-        "PRICE": st.column_config.Column(width=95),
-        "CONDITION": st.column_config.Column(width=80),
-    },
-    key=f"df_table_{i}"
-)
-
-if len(event.selection.rows) > 0:
-    selected_index = event.selection.rows[0]
-    selected_row = filtered_df.iloc[selected_index]
-    price_val = display_df.iloc[selected_index]['PRICE'] if 'PRICE' in display_df.columns else "🔒 Hidden"
-    show_product_details(selected_row, price_val)
+# Tabla de prueba: solo se reemplaza el componente visual.
+grid_df = display_df.reset_index(drop=True).copy()
+grid_df["_motech_row_id"] = range(len(grid_df))
+widths = {"BRAND": 70, "ITEM": 165, "MODEL AND DESCRIPTION": 780,
+          "QTY": 95, "MOQ": 55, "ETA": 55, "PRICE": 95, "CONDITION": 80}
+grid_options = {
+    "columnDefs": [
+        {"field": c, "headerName": c, "width": widths.get(c, 100),
+         "minWidth": 45} for c in available_visible_cols
+    ] + [{"field": "_motech_row_id", "hide": True, "suppressColumnsToolPanel": True}],
+    "defaultColDef": {"sortable": True, "resizable": True, "suppressMovable": True},
+    "rowSelection": {"mode": "singleRow", "checkboxes": True,
+                     "enableClickSelection": True},
+    "selectionColumnDef": {"width": 38, "minWidth": 38, "maxWidth": 38,
+                           "resizable": False, "headerClass": "motech-selection-header",
+                           "cellClass": "motech-selection-cell"},
+    "rowHeight": 28,
+    "headerHeight": 32,
+    "theme": "legacy",
+}
+custom_css = {
+    ".ag-header": {"background-color": "#40134E !important", "color": "#FFFFFF !important"},
+    ".ag-header-cell": {"background-color": "#40134E !important", "color": "#FFFFFF !important"},
+    ".ag-header-cell-text": {"color": "#FFFFFF !important", "font-weight": "600"},
+    ".ag-header .ag-icon": {"color": "#FFFFFF !important"},
+    ".ag-header-cell.motech-selection-header": {"background-color": "#FFFFFF !important", "color": "#20242D !important"},
+    ".ag-cell.motech-selection-cell": {"background-color": "#FFFFFF !important"},
+    ".ag-row": {"background-color": "#FFFFFF"},
+    ".ag-cell": {"font-size": "12px", "padding-left": "6px", "padding-right": "6px"},
+}
+# Cambiar filtros o autorización reinicia la selección, evitando filas obsoletas.
+import hashlib
+view_key = hashlib.sha256(pd.util.hash_pandas_object(grid_df, index=True).values.tobytes()).hexdigest()[:20]
+event = AgGrid(grid_df, gridOptions=grid_options, height=700,
+               theme="streamlit", custom_css=custom_css,
+               update_on=["selectionChanged"],
+               key=f"motech_grid_{i}_{view_key}",
+               allow_unsafe_jscode=False, enable_enterprise_modules=False)
+selected = event.selected_rows
+if isinstance(selected, pd.DataFrame):
+    selected = selected.to_dict("records")
+if selected is not None and len(selected) > 0:
+    selected_index = int(selected[0]["_motech_row_id"])
+    if 0 <= selected_index < len(filtered_df):
+        selected_row = filtered_df.iloc[selected_index]
+        price_val = display_df.iloc[selected_index]['PRICE'] if 'PRICE' in display_df.columns else "🔒 Hidden"
+        show_product_details(selected_row, price_val)
