@@ -279,7 +279,7 @@ custom_css = {
 # Cambiar filtros o autorización reinicia la selección, evitando filas obsoletas.
 import hashlib
 view_key = hashlib.sha256(pd.util.hash_pandas_object(grid_df, index=True).values.tobytes()).hexdigest()[:20]
-event = AgGrid(grid_df, gridOptions=grid_options, height=700,
+event = AgGrid(grid_df, gridOptions=grid_options, height=950,
                theme="streamlit", custom_css=custom_css,
                update_on=["selectionChanged"],
                key=f"motech_grid_{i}_{view_key}",
