@@ -11,7 +11,11 @@ st.markdown("""
     <style>
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
-        header {visibility: hidden;}
+        header[data-testid="stHeader"] {visibility: visible; background: transparent; pointer-events: none;}
+        [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {visibility: hidden;}
+        [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {visibility: visible !important; pointer-events: auto !important; color: #40134e;}
+        [data-testid="stSidebarCollapsedControl"] button, [data-testid="collapsedControl"] button {visibility: visible !important; pointer-events: auto !important; color: #40134e;}
+        [data-testid="stSidebarCollapseButton"] {pointer-events: auto !important;}
         .block-container {padding: 0.65rem 1rem 0rem !important; max-width: 100%;}
         [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] {gap: 0.55rem;}
         [data-testid="stSidebar"] {width: 200px !important; min-width: 200px !important; max-width: 200px !important;}
