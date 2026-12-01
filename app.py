@@ -15,7 +15,9 @@ st.markdown("""
         [data-testid="stDecoration"] {visibility: hidden;}
         .block-container {padding: 0.65rem 1rem 0rem !important; max-width: 100%;}
         [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] {gap: 0.55rem;}
-        [data-testid="stSidebar"][aria-expanded="true"] {width: 200px !important; min-width: 200px !important; max-width: 200px !important;}
+        [data-testid="stSidebar"] {width: 200px !important; min-width: 200px !important; max-width: 200px !important; transform: none !important; margin-left: 0 !important; visibility: visible !important; display: flex !important; position: relative !important; flex-shrink: 0 !important;}
+        [data-testid="stSidebarContent"] {visibility: visible !important; display: flex !important;}
+        [data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"], [data-testid="stSidebar"] button[aria-label="Collapse sidebar"] {display: none !important;}
         [data-testid="stSidebarContent"] {padding-top: 0.5rem;}
         [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding: 1rem 0.65rem;}
         [data-testid="stSidebar"] [role="radiogroup"] label {padding: 0.55rem 0.65rem; border-radius: 6px; width: 100%; cursor: pointer;}
